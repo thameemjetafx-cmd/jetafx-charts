@@ -160,11 +160,14 @@ def render(df, lv, name, symbol, out, subtitle, tag, footer, d):
         chip(fig, 0.868, y, f"{lab}  {f(v, d)}", fc, tc, size=12.5)
     ax.set_yticklabels([])
 
-    fig.text(0.05, 0.905, name, fontsize=40, fontweight="bold", color=TEXT, va="center")
-    fig.text(0.05 + 0.0205 * len(name) + 0.012, 0.893, symbol, fontsize=20, color=MUTED, va="center")
+    rend = fig.canvas.get_renderer()
+    inv = fig.transFigure.inverted()
+    t1 = fig.text(0.05, 0.905, name, fontsize=40, fontweight="bold", color=TEXT, va="center")
+    x1 = inv.transform((t1.get_window_extent(rend).x1, 0))[0] + 0.012
+    t2 = fig.text(x1, 0.895, symbol, fontsize=20, color=MUTED, va="center")
+    x2 = inv.transform((t2.get_window_extent(rend).x1, 0))[0] + 0.015
     fig.text(0.05, 0.835, subtitle, fontsize=17, color=MUTED, va="center")
-    chip(fig, 0.05 + 0.0205 * len(name) + 0.012 + 0.0085 * len(symbol) + 0.02, 0.897,
-         tag, "#1F2633", BRAND, size=12)
+    chip(fig, x2, 0.897, tag, "#1F2633", BRAND, size=12)
     fig.text(0.05, 0.055, footer, fontsize=10.5, color=MUTED, va="center")
     fig.text(0.95, 0.055, "jetafx.com", fontsize=12, fontweight="bold", color=TEXT, ha="right", va="center")
 
