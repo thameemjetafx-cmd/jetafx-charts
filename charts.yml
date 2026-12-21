@@ -1,0 +1,30 @@
+name: Generate charts
+
+on:
+  schedule:
+    - cron: "30 4 * * 1-5"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Fonts
+        run: sudo apt-get update && sudo apt-get install -y fonts-fira-sans fonts-dejavu-core || true
+      - name: Dependencies
+        run: pip install pandas numpy matplotlib pillow requests
+      - name: Build charts
+        run: python make_charts.py
+      - name: Commit charts
+        run: |
+          git config user.name "jetafx-charts-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add charts
+          git diff --cached --quiet || (git commit -m "Update charts $(date -u +%F)" && git push)
